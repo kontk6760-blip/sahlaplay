@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0E1A">
+<title>SahlaPlay - شحن الألعاب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#0B0E1A;--card:#151A2E;--line:#262D4A;--mute:#98A2C7;--a:#FF8A1F;--b:#FFC93C}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(600px 320px at 50% -80px,#3B2A78,transparent),var(--bg);color:#fff;font-family:Cairo,sans-serif;font-weight:500;padding-bottom:120px}
+main{max-width:480px;margin:auto;padding:20px 16px}
+header{text-align:center;padding:12px 0 8px}
+h1{font-size:42px;font-weight:900;direction:ltr;line-height:1.2}
+h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--mute)}
+h2{font-size:17px;font-weight:900;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+h2 b{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--a),var(--b));color:#1A1100;display:grid;place-items:center;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 8px;font-weight:700;transition:.15s}
+.opt[aria-pressed=true]{border-color:var(--a);background:linear-gradient(160deg,#3A2416,var(--card));box-shadow:0 0 18px #ff8a1f55}
+.opt:active{transform:scale(.97)}
+.pack .gem{display:block;width:24px;height:24px;margin:4px auto 14px;border-radius:5px;transform:rotate(45deg);background:linear-gradient(135deg,#9FF4FF,#1E9BFF 55%,#5B3BF5);box-shadow:0 0 16px #27b4ffaa}
+.pack span{display:block}
+.pack small{display:block;color:var(--b);font-size:18px;font-weight:900;margin-top:4px}
+input{width:100%;font:inherit;font-size:18px;color:#fff;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;outline:none}
+input:focus{border-color:var(--a)}
+#err{color:var(--b);text-align:center;min-height:1.6em;margin-top:8px}
+footer{position:fixed;inset:auto 0 0;background:#0F1322f2;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+footer div{max-width:448px;margin:auto;display:flex;align-items:center;gap:12px}
+#sum{flex:1;min-width:0;font-size:14px;color:var(--mute)}
+#sum strong{display:block;font-size:20px;color:#fff;font-weight:900}
+#send{background:#25D366;color:#06210F;border:0;border-radius:14px;padding:14px 20px;font-weight:900}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Sahla<span>Play</span></h1>
+<p>شحن ألعابك بالساهل</p>
+</header>
+<h2><b>1</b>اختار اللعبة</h2>
+<div class="row" id="games"></div>
+<h2><b>2</b>اختار الباقة</h2>
+<div class="row" id="packs"></div>
+<h2><b>3</b>ID اللاعب</h2>
+<input id="pid" inputmode="numeric" dir="ltr" placeholder="123456789" aria-label="ID اللاعب">
+<p id="err" role="alert"></p>
+<h2><b>4</b>طريقة الدفع</h2>
+<div class="row" id="pays"></div>
+</main>
+<footer><div><p id="sum" aria-live="polite"></p><button id="send">اطلب في واتساب</button></div></footer>
+<script>
+// ====== بدل الأسعار هنا ======
+const GAMES = {
+    "Free Fire": [["100 جوهرة","250 دج"],["210 جوهرة","520 دج"],["310 جوهرة","800 دج"],["520 جوهرة","1.250 دج"],["1060 جوهرة","2.600 دج"],["2180 جوهرة","4.600 دج"],["5600 جوهرة","11.700 دج"],["العضوية الأسبوعية","600 دج"],["العضوية الشهرية","2.500 دج"],["تصريح بوياه","720 دج"]],
+  "PUBG Mobile": [["60 UC",""],["325 UC",""],["660 UC",""],["1800 UC",""]]
+};
+const PHONE = "213779382959";
+// ==============================
+const $ = id => document.getElementById(id);
+let game = Object.keys(GAMES)[0], pack = 0, pay = "فليكسي";
+
+function buttons(box, items, active, cls, html, pick) {
+  $(box).innerHTML = "";
+  items.forEach((item, i) => {
+    const b = document.createElement("button");
+    b.className = "opt " + cls;
+    b.setAttribute("aria-pressed", i === active);
+    b.innerHTML = html(item);
+    b.onclick = () => { pick(item, i); draw(); };
+    $(box).append(b);
+  });
+}
+function draw() {
+  const games = Object.keys(GAMES), pays = ["فليكسي", "CCP"];
+  buttons("games", games, games.indexOf(game), "", g => g, g => { game = g; pack = 0; });
+  buttons("packs", GAMES[game], pack, "pack",
+    ([n, p]) => `<i class="gem"></i><span>${n}</span><small>${p || "اسأل على السعر"}</small>`,
+    (_, i) => { pack = i; });
+  buttons("pays", pays, pays.indexOf(pay), "", p => p, p => { pay = p; });
+  const [name, price] = GAMES[game][pack];
+  $("sum").innerHTML = `${name}<strong>${price || "السعر في الواتساب"}</strong>`;
+}
+draw();
+$("send").onclick = () => {
+  const id = $("pid").value.trim();
+  $("err").textContent = id ? "" : "اكتب ID اللاعب قبل ما تطلب";
+  if (!id) { $("pid").focus(); return; }
+  const [name, price] = GAMES[game][pack];
+  const msg = `سلام SahlaPlay، حاب نشحن:\nاللعبة: ${game}\nالباقة: ${name}${price ? " - " + price : ""}\nID: ${id}\nالدفع: ${pay}`;
+  location.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+};
+</script>
+</body>
+</html>
