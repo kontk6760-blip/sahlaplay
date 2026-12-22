@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SahlaPlay - شحن الألعاب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap">
+<style>
+body{margin:0;background:#1B1035;color:#fff;font-family:Cairo,sans-serif}
+main{max-width:440px;margin:auto;padding:24px 16px}
+h1{margin:0;font-size:40px;font-weight:900;text-align:center;direction:ltr}
+h1 span{color:#2BE38B}
+p{text-align:center;color:#CFC4F5;margin:4px 0 24px}
+label{display:block;font-weight:700;margin:16px 0 6px}
+select,input,button{box-sizing:border-box;width:100%;padding:14px;border-radius:12px;border:2px solid #6D3BF5;font:inherit;background:#fff;color:#1B1035}
+button{margin-top:24px;background:#2BE38B;border:0;font-weight:900;cursor:pointer}
+#err{color:#FFD36B;min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Sahla<span>Play</span></h1>
+<p>شحن ألعابك بالساهل</p>
+<label for="game">اللعبة</label>
+<select id="game"></select>
+<label for="pack">الباقة</label>
+<select id="pack"></select>
+<label for="pid">ID اللاعب</label>
+<input id="pid" inputmode="numeric" dir="ltr">
+<label for="pay">طريقة الدفع</label>
+<select id="pay"><option>فليكسي</option><option>CCP</option></select>
+<button id="send">اطلب في واتساب</button>
+<p id="err" role="alert"></p>
+</main>
+<script>
+// ====== بدل الأسعار هنا ======
+// اكتب السعر بين "" مثلا: ["100 جوهرة", "250 دج"]
+const GAMES = {
+  "Free Fire": [["100 جوهرة",""],["310 جوهرة",""],["520 جوهرة",""],["1060 جوهرة",""]],
+  "PUBG Mobile": [["60 UC",""],["325 UC",""],["660 UC",""],["1800 UC",""]]
+};
+const PHONE = "213779382959";
+// ==============================
+const $ = id => document.getElementById(id);
+for (const g in GAMES) $("game").add(new Option(g, g));
+function fill() {
+  $("pack").length = 0;
+  for (const [name, price] of GAMES[$("game").value]) {
+    const t = name + (price ? " - " + price : "");
+    $("pack").add(new Option(t, t));
+  }
+}
+$("game").onchange = fill;
+fill();
+$("send").onclick = () => {
+  const id = $("pid").value.trim();
+  $("err").textContent = id ? "" : "اكتب ID اللاعب قبل ما تطلب";
+  if (!id) return;
+  const msg = `سلام SahlaPlay، حاب نشحن:\nاللعبة: ${$("game").value}\nالباقة: ${$("pack").value}\nID: ${id}\nالدفع: ${$("pay").value}`;
+  location.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+};
+</script>
+</body>
+</html>
